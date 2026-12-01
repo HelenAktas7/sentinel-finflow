@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    columns:
+      - name: transaction_id
+        data_tests:
+          - not_null
+          - unique
+      - name: card_id
+        data_tests:
+          - not_null
+
+  - name: clean_transactions
+    columns:
+      - name: transaction_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: suspicious_transactions
+    columns:
+      - name: transaction_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_fraud_alerts
+    columns:
+      - name: alert_id
+        data_tests:
+          - not_null
+          - unique
+      - name: card_id
+        data_tests:
+          - not_null
+      - name: fraud_reason
+        data_tests:
+          - not_null        

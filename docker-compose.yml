@@ -35,7 +35,63 @@ services:
     networks:
       - sentinel-net
 
+  spark:
+    image: apache/spark:3.5.3
+    container_name: sentinel_spark
+    user: root
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+    volumes:
+      - ./src/streaming:/opt/spark/app
+      - spark_checkpoints:/opt/spark/checkpoints
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+      - "4040:4040"
+    depends_on:
+      - kafka
+    networks:
+      - sentinel-net
+
+  spark-worker:
+    image: apache/spark:3.5.3
+    container_name: sentinel_spark_worker
+    user: root
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark:7077
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+      - SPARK_WORKER_CORES=2
+      - SPARK_WORKER_MEMORY=2g
+    volumes:
+      - ./src/streaming:/opt/spark/app
+    ports:
+      - "8081:8081"
+    depends_on:
+      - spark
+    networks:
+      - sentinel-net
+
+  minio:
+    image: minio/minio:latest
+    container_name: sentinel_minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000" # S3 API portu (Spark buraya yazacak)
+      - "9001:9001" # MinIO web UI (tarayıcıdan izleyeceksin)
+    environment:
+       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?MINIO_ACCESS_KEY gerekli}
+       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY gerekli}
+    volumes:
+      - minio_data:/data
+    networks:
+      - sentinel-net
 networks:
   sentinel-net:
     name: sentinel-net
     driver: bridge
+volumes:
+  minio_data:
+    name: sentinel_minio_data
+  spark_checkpoints:
+    name: sentinel_spark_checkpoints

@@ -20,7 +20,7 @@ CATEGORIES_AND_MERCHANTS = {
 }
 
 CITIES = ["Istanbul", "Ankara", "Izmir", "Bursa", "Antalya"]
-
+CARD_HOME_CITY = {card_id: random.choice(CITIES) for card_id in CARD_POOL}
 
 def create_producer(bootstrap_servers='localhost:9092'):
     """Kafka Producer bağlantısını kurar (hata durumunda yeniden dener)."""
@@ -67,7 +67,7 @@ def generate_normal_transaction(card_id=None):
         "currency": "TRY",
         "merchant_name": merchant,
         "merchant_category": category,
-        "location_city": random.choice(CITIES),
+        "location_city": CARD_HOME_CITY[selected_card],
         "location_country": "TR",
         "status": "APPROVED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
