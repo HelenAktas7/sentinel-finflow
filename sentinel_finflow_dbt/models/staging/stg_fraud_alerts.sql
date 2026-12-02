@@ -1,6 +1,6 @@
 {{ config(materialized='view') }}
 
-select
+select distinct
     concat(
         kafka_topic,
         ':',

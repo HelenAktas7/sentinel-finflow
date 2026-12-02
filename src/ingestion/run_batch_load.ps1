@@ -32,7 +32,27 @@ if (-not $minioReady) {
 
 $python = Join-Path $projectRoot ".venv\Scripts\python.exe"
 $loader = Join-Path $projectRoot "src\ingestion\minio_to_bigquery.py"
+$dbt = Join-Path $projectRoot ".venv\Scripts\dbt.exe"
+$dbtProject = Join-Path $projectRoot "sentinel_finflow_dbt"
 $logFile = Join-Path $env:TEMP "sentinel_minio_bigquery.log"
 
 & $python $loader *> $logFile
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+$env:DBT_ENGINE_MANAGE_STATE = "0"
+
+$dbtArgs = @(
+    "build"
+    "--project-dir"
+    $dbtProject
+    "--select"
+    "stg_transactions"
+    "stg_fraud_alerts"
+    "clean_transactions"
+    "suspicious_transactions"
+)
+
+& $dbt @dbtArgs *>> $logFile
 exit $LASTEXITCODE

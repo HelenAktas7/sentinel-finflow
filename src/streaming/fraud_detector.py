@@ -26,7 +26,7 @@ from pyspark.sql.types import (
 KAFKA_BOOTSTRAP_SERVERS = "kafka:29092"
 INPUT_TOPIC = "transactions.raw"
 ALERT_TOPIC = "fraud.alerts"
-CHECKPOINT_ROOT = "/tmp/spark_checkpoints"
+CHECKPOINT_ROOT = "/opt/spark/checkpoints"
 
 
 def create_spark_session():
