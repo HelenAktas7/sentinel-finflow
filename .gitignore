@@ -8,3 +8,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+state/minio_bigquery/
+.pytest_cache/
+.ruff_cache/
+*.bak
+*.phase2-passed.py

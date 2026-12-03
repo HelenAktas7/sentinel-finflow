@@ -86,6 +86,42 @@ services:
       - minio_data:/data
     networks:
       - sentinel-net
+  airflow:
+    build:
+      context: ./airflow
+      dockerfile: Dockerfile
+    container_name: sentinel_airflow
+    command: standalone
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: "1"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_BQ_MANIFEST_PATH: /opt/airflow/state/.minio_bigquery_manifest.json
+      GOOGLE_APPLICATION_CREDENTIALS: /home/airflow/.config/gcloud/application_default_credentials.json
+      DBT_PROFILES_DIR: /home/airflow/.dbt
+    volumes:
+      - airflow_data:/opt/airflow
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./src/ingestion:/opt/airflow/project/src/ingestion:ro
+      - ./sentinel_finflow_dbt:/opt/airflow/project/sentinel_finflow_dbt
+      - ./state/minio_bigquery:/opt/airflow/state
+      - type: bind
+        source: ${APPDATA}/gcloud/application_default_credentials.json
+        target: /home/airflow/.config/gcloud/application_default_credentials.json
+        read_only: true
+      - type: bind
+        source: ${USERPROFILE}/.dbt/profiles.yml
+        target: /home/airflow/.dbt/profiles.yml
+        read_only: true
+    depends_on:
+      - minio
+    networks:
+      - sentinel-net    
 networks:
   sentinel-net:
     name: sentinel-net
@@ -95,3 +131,5 @@ volumes:
     name: sentinel_minio_data
   spark_checkpoints:
     name: sentinel_spark_checkpoints
+  airflow_data:
+    name: sentinel_airflow_data  

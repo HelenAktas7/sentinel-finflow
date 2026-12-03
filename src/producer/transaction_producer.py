@@ -2,6 +2,7 @@ import json
 import random
 import time
 from datetime import datetime, timezone
+
 from faker import Faker
 from kafka import KafkaProducer
 
@@ -118,9 +119,9 @@ def main():
     topic_name = "transactions.raw"
     producer = create_producer()
 
-    print(f"🚀 Canlı Finansal İşlem Akışı Başlatıldı!")
+    print("🚀 Canlı Finansal İşlem Akışı Başlatıldı!")
     print(f"📡 Hedef Kafka Topic: '{topic_name}'")
-    print(f"⏹️  Durdurmak için Ctrl+C tuşlarına basın.\n" + "="*70)
+    print("⏹️  Durdurmak için Ctrl+C tuşlarına basın.\n" + "="*70)
 
     try:
         while True:

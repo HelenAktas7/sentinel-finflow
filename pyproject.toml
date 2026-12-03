@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 88
+extend-exclude = ["*.phase2-passed.py", "*.bak"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]

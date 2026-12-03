@@ -12,7 +12,7 @@ from pyspark.sql.functions import (
     to_json,
     when,
     window,
-    year
+    year,
 )
 from pyspark.sql.types import (
     DoubleType,
@@ -21,7 +21,6 @@ from pyspark.sql.types import (
     StructType,
     TimestampType,
 )
-
 
 KAFKA_BOOTSTRAP_SERVERS = "kafka:29092"
 INPUT_TOPIC = "transactions.raw"
@@ -272,7 +271,14 @@ def main():
     print(f"[*] Kafka akışı dinleniyor: {INPUT_TOPIC}")
     print(f"[*] Alarmlar Kafka konusuna yazılacak: {ALERT_TOPIC}")
     print("[*] Velocity kuralı: kart başına 10 saniyede 3'ten fazla işlem.")
-
+    active_queries = [
+        lake_query,
+        direct_kafka_query,
+        velocity_query,
+        travel_query,
+        alert_archive_query,
+    ]
+    print(f"[*] Aktif streaming sorgu sayısı: {len(active_queries)}")
     spark.streams.awaitAnyTermination()
 
 

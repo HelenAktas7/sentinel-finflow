@@ -10,7 +10,6 @@ from google.api_core.exceptions import Conflict
 from google.cloud import bigquery
 from minio import Minio
 
-
 PROJECT_ID = "sentinel-finflow"
 DATASET_ID = "sentinel_finflow"
 BUCKET_NAME = "financial-lake"
@@ -21,7 +20,12 @@ PREFIXES_AND_TABLES = {
 }
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-MANIFEST_PATH = PROJECT_ROOT / ".minio_bigquery_manifest.json"
+MANIFEST_PATH = Path(
+    os.environ.get(
+        "MINIO_BQ_MANIFEST_PATH",
+        PROJECT_ROOT / "state" / "minio_bigquery" / ".minio_bigquery_manifest.json",
+    )
+)
 
 
 def read_manifest():

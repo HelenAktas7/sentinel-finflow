@@ -1,0 +1,59 @@
+name: Sentinel FinFlow CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-lint-and-tests:
+    name: Python Lint & Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run Ruff linter
+        run: ruff check src tests airflow/dags
+
+      - name: Run Pytest suite
+        run: python -m pytest -v
+
+  infra-and-airflow-build:
+    name: Docker Compose & Airflow Image Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        env:
+          MINIO_ACCESS_KEY: ci-dummy-key
+          MINIO_SECRET_KEY: ci-dummy-secret
+          APPDATA: /tmp
+          USERPROFILE: /tmp
+        run: docker compose config -q
+
+      - name: Build Airflow Docker image
+        run: docker build -t sentinel-airflow:ci ./airflow
+
+      - name: Verify Airflow SDK, ingestion deps and dbt inside image
+        run: |
+          docker run --rm --entrypoint "" sentinel-airflow:ci \
+            bash -c "dbt --version && python -c 'from airflow.sdk import dag, task; import minio, pyarrow; from google.cloud import bigquery; print(\"Airflow + dbt container OK\")'"
